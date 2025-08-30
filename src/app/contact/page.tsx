@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import { 
   MapPin, 
   Phone, 
@@ -18,12 +18,12 @@ import {
   Twitter,
   Instagram,
   Youtube
-} from 'lucide-react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-import { collection, addDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+} from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { collection, addDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 
 // Contact form validation schema
 const contactSchema = z.object({

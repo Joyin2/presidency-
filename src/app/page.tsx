@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { 
   BookOpen, 
   Users, 
@@ -10,9 +10,8 @@ import {
   ChevronRight, 
   Star,
   ArrowRight,
-  Play,
   Download
-} from 'lucide-react';
+} from "lucide-react";
 
 interface CounterProps {
   end: number;
@@ -20,7 +19,7 @@ interface CounterProps {
   suffix?: string;
 }
 
-const Counter: React.FC<CounterProps> = ({ end, duration = 2000, suffix = '' }) => {
+const Counter: React.FC<CounterProps> = ({ end, duration = 2000, suffix = "" }) => {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -46,116 +45,116 @@ const Counter: React.FC<CounterProps> = ({ end, duration = 2000, suffix = '' }) 
 
 export default function Home() {
   const stats = [
-    { label: 'Students', value: 1200, suffix: '+' },
-    { label: 'Teacher-Student Ratio', value: 15, suffix: ':1' },
-    { label: 'Years of Excellence', value: 25, suffix: '+' },
-    { label: 'SEBA Board Results', value: 95, suffix: '%' },
+    { label: "Students", value: 1200, suffix: "+" },
+    { label: "Teacher-Student Ratio", value: 15, suffix: ":1" },
+    { label: "Years of Excellence", value: 25, suffix: "+" },
+    { label: "SEBA Board Results", value: 95, suffix: "%" },
   ];
 
   const features = [
     {
       icon: BookOpen,
-      title: 'Academic Excellence',
-      description: 'Comprehensive curriculum from Class 1-12 with focus on conceptual learning and practical application.'
+      title: "Academic Excellence",
+      description: "Comprehensive curriculum from Class 1-12 with focus on conceptual learning and practical application."
     },
     {
       icon: Building,
-      title: 'Modern Facilities',
-      description: 'State-of-the-art laboratories, library, sports complex, and technology-enabled classrooms.'
+      title: "Modern Facilities",
+      description: "State-of-the-art laboratories, library, sports complex, and technology-enabled classrooms."
     },
     {
       icon: Users,
-      title: 'Experienced Faculty',
-      description: 'Dedicated and qualified teachers committed to nurturing each student\'s potential and growth.'
+      title: "Experienced Faculty",
+      description: "Dedicated and qualified teachers committed to nurturing each student&apos;s potential and growth."
     },
     {
       icon: Award,
-      title: 'Holistic Development',
-      description: 'Focus on sports, arts, cultural activities, and character building alongside academics.'
+      title: "Holistic Development",
+      description: "Focus on sports, arts, cultural activities, and character building alongside academics."
     },
   ];
 
   const programs = [
     {
-      title: 'Primary (Class 1-5)',
-      description: 'Foundation building with play-based learning and fundamental concepts.',
-      ages: 'Ages 6-10'
+      title: "Primary (Class 1-5)",
+      description: "Foundation building with play-based learning and fundamental concepts.",
+      ages: "Ages 6-10"
     },
     {
-      title: 'Middle (Class 6-8)',
-      description: 'Skill development and subject specialization with hands-on activities.',
-      ages: 'Ages 11-13'
+      title: "Middle (Class 6-8)",
+      description: "Skill development and subject specialization with hands-on activities.",
+      ages: "Ages 11-13"
     },
     {
-      title: 'Secondary (Class 9-10)',
-      description: 'SEBA board exam preparation with comprehensive subject coverage.',
-      ages: 'Ages 14-15'
+      title: "Secondary (Class 9-10)",
+      description: "SEBA board exam preparation with comprehensive subject coverage.",
+      ages: "Ages 14-15"
     },
     {
-      title: 'Senior Secondary (Class 11-12)',
-      description: 'Stream selection and career-focused education preparation.',
-      ages: 'Ages 16-17'
+      title: "Senior Secondary (Class 11-12)",
+      description: "Stream selection and career-focused education preparation.",
+      ages: "Ages 16-17"
     },
   ];
 
   const testimonials = [
     {
-      name: 'Mrs. Priya Sharma',
-      role: 'Parent',
-      content: 'Presidency School has provided my daughter with excellent education and values. The teachers are caring and the facilities are outstanding.',
+      name: "Mrs. Priya Sharma",
+      role: "Parent",
+      content: "Presidency School has provided my daughter with excellent education and values. The teachers are caring and the facilities are outstanding.",
       rating: 5
     },
     {
-      name: 'Rahul Kumar',
-      role: 'Alumni',
-      content: 'The foundation I received at Presidency helped me excel in engineering. Grateful for the quality education and mentorship.',
+      name: "Rahul Kumar",
+      role: "Alumni",
+      content: "The foundation I received at Presidency helped me excel in engineering. Grateful for the quality education and mentorship.",
       rating: 5
     },
     {
-      name: 'Dr. Anjali Das',
-      role: 'Parent',
-      content: 'The holistic approach to education here is remarkable. My son has grown not just academically but also as a confident individual.',
+      name: "Dr. Anjali Das",
+      role: "Parent",
+      content: "The holistic approach to education here is remarkable. My son has grown not just academically but also as a confident individual.",
       rating: 5
     },
   ];
 
   const facultyHighlights = [
     {
-      name: 'Dr. Rajesh Gupta',
-      subject: 'Mathematics',
-      experience: '15+ years',
-      qualification: 'Ph.D. Mathematics'
+      name: "Dr. Rajesh Gupta",
+      subject: "Mathematics",
+      experience: "15+ years",
+      qualification: "Ph.D. Mathematics"
     },
     {
-      name: 'Mrs. Sunita Devi',
-      subject: 'English Literature',
-      experience: '12+ years',
-      qualification: 'M.A. English'
+      name: "Mrs. Sunita Devi",
+      subject: "English Literature",
+      experience: "12+ years",
+      qualification: "M.A. English"
     },
     {
-      name: 'Mr. Amit Singh',
-      subject: 'Physics',
-      experience: '10+ years',
-      qualification: 'M.Sc. Physics'
+      name: "Mr. Amit Singh",
+      subject: "Physics",
+      experience: "10+ years",
+      qualification: "M.Sc. Physics"
     },
     {
-      name: 'Mrs. Kavita Sharma',
-      subject: 'Chemistry',
-      experience: '8+ years',
-      qualification: 'M.Sc. Chemistry'
+      name: "Mrs. Kavita Sharma",
+      subject: "Chemistry",
+      experience: "8+ years",
+      qualification: "M.Sc. Chemistry"
     },
   ];
 
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative text-white overflow-hidden" style={{ height: 'calc(100vh - 64px)' }}>
+      <section className="relative text-white overflow-hidden" style={{ height: "calc(100vh - 64px)" }}>
         {/* Animated Background */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#221179] via-[#2d1a8a] to-[#1a0d5c]">
           <div className="absolute inset-0 opacity-30">
             <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-transparent via-white/10 to-transparent transform -skew-x-12 animate-pulse"></div>
-            <div className="absolute top-1/4 right-0 w-96 h-96 bg-[#FEDE00]/20 rounded-full blur-3xl animate-bounce" style={{ animationDuration: '6s' }}></div>
-            <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-blue-400/20 rounded-full blur-3xl animate-bounce" style={{ animationDuration: '8s', animationDelay: '2s' }}></div>
+            <div className="absolute top-1/4 right-0 w-96 h-96 bg-[#FEDE00]/20 rounded-full blur-3xl animate-bounce" style={{ animationDuration: "6s" }}></div>
+            <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-blue-400/20 rounded-full blur-3xl animate-bounce" style={{ animationDuration: "8s", animationDelay: "2s" }}></div>
           </div>
         </div>
         
@@ -168,7 +167,7 @@ export default function Home() {
           playsInline
           onError={(e) => {
             // Hide video on error and show animated background
-            e.currentTarget.style.display = 'none';
+            e.currentTarget.style.display = "none";
           }}
         >
           <source src="https://eqaukgllwqxtxmjopvka.supabase.co/storage/v1/object/public/hero/hero.mp4" type="video/mp4" />
@@ -329,7 +328,7 @@ export default function Home() {
                     <Star key={i} className="h-5 w-5 text-[#FEDE00] fill-current" />
                   ))}
                 </div>
-                <p className="text-gray-200 mb-4 italic">"{testimonial.content}"</p>
+                <p className="text-gray-200 mb-4 italic">&ldquo;{testimonial.content}&rdquo;</p>
                 <div>
                   <p className="font-semibold text-[#FEDE00]">{testimonial.name}</p>
                   <p className="text-gray-300 text-sm">{testimonial.role}</p>
@@ -347,7 +346,7 @@ export default function Home() {
             Ready to Join Our School Community?
           </h2>
           <p className="text-xl text-[#221179] mb-8">
-            Take the first step towards your child's bright future. Apply now for admissions.
+            Take the first step towards your child&apos;s bright future. Apply now for admissions.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/admission" className="btn-secondary inline-flex items-center space-x-2 text-lg">
@@ -364,3 +363,4 @@ export default function Home() {
     </div>
   );
 }
+

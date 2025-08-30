@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
+import React, { useState, useEffect } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { 
   Users, 
   BookOpen, 
@@ -12,10 +12,10 @@ import {
   Filter,
   Mail,
   Phone
-} from 'lucide-react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { Faculty } from '@/types';
+} from "lucide-react";
+import { collection, getDocs } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Faculty } from "@/types";
 
 const FacultiesPage: React.FC = () => {
   const [faculties, setFaculties] = useState<Faculty[]>([]);
@@ -29,17 +29,23 @@ const FacultiesPage: React.FC = () => {
     {
       id: '1',
       name: 'Dr. Rajesh Kumar',
-      designation: 'Head of Science Department',
+      designation: 'Senior Physics Teacher',
       subject: 'Physics',
       department: 'Science',
       qualification: 'Ph.D. in Physics, M.Sc. Physics',
-      experience: '15 years',
+      experience: 15,
       bio: 'Dr. Rajesh Kumar is a passionate educator with over 15 years of experience in teaching Physics. He has published numerous research papers and is known for his innovative teaching methods.',
-      imageUrl: '/faculty/dr-rajesh.jpg',
+      photo: '/faculty/dr-rajesh.jpg',
       email: 'rajesh.kumar@presidencyschool.edu.in',
       phone: '+91 9876543210',
       achievements: ['Best Teacher Award 2022', 'Research Excellence Award'],
-      specializations: ['Quantum Physics', 'Thermodynamics', 'Optics']
+      position: 'Senior Faculty',
+      subjects: ['Physics Class 11', 'Physics Class 12'],
+      image: '/faculty/dr-rajesh.jpg',
+      joinDate: new Date('2010-06-15'),
+      isActive: true,
+      createdAt: new Date('2010-06-15'),
+      updatedAt: new Date('2024-01-15')
     },
     {
       id: '2',
@@ -48,13 +54,19 @@ const FacultiesPage: React.FC = () => {
       subject: 'Mathematics',
       department: 'Science',
       qualification: 'M.Sc. Mathematics, B.Ed.',
-      experience: '12 years',
+      experience: 12,
       bio: 'Mrs. Priya Sharma specializes in making complex mathematical concepts simple and engaging for students. She has helped numerous students excel in competitive examinations.',
-      imageUrl: '/faculty/priya-sharma.jpg',
+      photo: '/faculty/priya-sharma.jpg',
       email: 'priya.sharma@presidencyschool.edu.in',
       phone: '+91 9876543211',
       achievements: ['Excellence in Teaching Award', 'Student Favorite Teacher 2023'],
-      specializations: ['Calculus', 'Algebra', 'Geometry']
+      position: 'Senior Faculty',
+      subjects: ['Mathematics Class 11', 'Mathematics Class 12'],
+      image: '/faculty/priya-sharma.jpg',
+      joinDate: new Date('2012-07-01'),
+      isActive: true,
+      createdAt: new Date('2012-07-01'),
+      updatedAt: new Date('2024-01-15')
     },
     {
       id: '3',
@@ -63,13 +75,19 @@ const FacultiesPage: React.FC = () => {
       subject: 'Accountancy',
       department: 'Commerce',
       qualification: 'M.Com, CA, B.Ed.',
-      experience: '18 years',
+      experience: 18,
       bio: 'Mr. Amit Das brings real-world business experience to the classroom. As a Chartered Accountant, he provides practical insights into commerce and accountancy.',
-      imageUrl: '/faculty/amit-das.jpg',
+      photo: '/faculty/amit-das.jpg',
       email: 'amit.das@presidencyschool.edu.in',
       phone: '+91 9876543212',
       achievements: ['Outstanding Educator Award', 'Industry Excellence Recognition'],
-      specializations: ['Financial Accounting', 'Cost Accounting', 'Taxation']
+      position: 'Senior Faculty',
+      subjects: ['Accountancy Class 11', 'Accountancy Class 12'],
+      image: '/faculty/amit-das.jpg',
+      joinDate: new Date('2008-08-15'),
+      isActive: true,
+      createdAt: new Date('2008-08-15'),
+      updatedAt: new Date('2024-01-15')
     },
     {
       id: '4',
@@ -78,13 +96,19 @@ const FacultiesPage: React.FC = () => {
       subject: 'History',
       department: 'Humanities',
       qualification: 'Ph.D. in History, M.A. History',
-      experience: '20 years',
+      experience: 20,
       bio: 'Dr. Meera Gupta is a renowned historian and educator who brings historical events to life through her engaging storytelling and deep knowledge.',
-      imageUrl: '/faculty/meera-gupta.jpg',
+      photo: '/faculty/meera-gupta.jpg',
       email: 'meera.gupta@presidencyschool.edu.in',
       phone: '+91 9876543213',
       achievements: ['Historical Research Award', 'Best Faculty Award 2021'],
-      specializations: ['Ancient History', 'Medieval History', 'Modern History']
+      position: 'Senior Faculty',
+      subjects: ['History Class 11', 'History Class 12'],
+      image: '/faculty/meera-gupta.jpg',
+      joinDate: new Date('2006-09-01'),
+      isActive: true,
+      createdAt: new Date('2006-09-01'),
+      updatedAt: new Date('2024-01-15')
     },
     {
       id: '5',
@@ -93,13 +117,19 @@ const FacultiesPage: React.FC = () => {
       subject: 'English',
       department: 'Languages',
       qualification: 'M.A. English Literature, B.Ed.',
-      experience: '14 years',
+      experience: 14,
       bio: 'Mrs. Sunita Roy is passionate about literature and language. She has guided many students to excel in creative writing and literary analysis.',
-      imageUrl: '/faculty/sunita-roy.jpg',
+      photo: '/faculty/sunita-roy.jpg',
       email: 'sunita.roy@presidencyschool.edu.in',
       phone: '+91 9876543214',
       achievements: ['Literary Excellence Award', 'Creative Writing Mentor'],
-      specializations: ['Poetry', 'Drama', 'Creative Writing']
+      position: 'Senior Faculty',
+      subjects: ['English Class 11', 'English Class 12'],
+      image: '/faculty/sunita-roy.jpg',
+      joinDate: new Date('2013-06-10'),
+      isActive: true,
+      createdAt: new Date('2013-06-10'),
+      updatedAt: new Date('2024-01-15')
     },
     {
       id: '6',
@@ -108,13 +138,19 @@ const FacultiesPage: React.FC = () => {
       subject: 'Physical Education',
       department: 'Sports',
       qualification: 'M.P.Ed, B.P.Ed',
-      experience: '10 years',
+      experience: 10,
       bio: 'Mr. Ravi Patel is a former state-level athlete who now dedicates his time to developing young sports talent and promoting physical fitness.',
-      imageUrl: '/faculty/ravi-patel.jpg',
+      photo: '/faculty/ravi-patel.jpg',
       email: 'ravi.patel@presidencyschool.edu.in',
       phone: '+91 9876543215',
       achievements: ['Sports Excellence Award', 'State Level Coach Certification'],
-      specializations: ['Athletics', 'Football', 'Basketball']
+      position: 'Senior Faculty',
+      subjects: ['Physical Education Class 11', 'Physical Education Class 12'],
+      image: '/faculty/ravi-patel.jpg',
+      joinDate: new Date('2016-04-01'),
+      isActive: true,
+      createdAt: new Date('2016-04-01'),
+      updatedAt: new Date('2024-01-15')
     }
   ];
 

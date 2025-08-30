@@ -107,6 +107,8 @@ We look forward to welcoming new students who aspire to be part of our legacy of
       category: 'Academics',
       tags: ['SEBA Board Exams', 'Results', 'Academic Excellence', 'Students'],
       published: true,
+      readTime: 5,
+      views: 1250,
       createdAt: new Date('2023-12-15'),
       updatedAt: new Date('2023-12-15')
     },
@@ -230,6 +232,8 @@ Sports Day 2023 will be remembered as a day that celebrated not just athletic ac
       category: 'Events',
       tags: ['Sports Day', 'Athletics', 'Team Spirit', 'Physical Education'],
       published: true,
+      readTime: 4,
+      views: 890,
       createdAt: new Date('2023-12-01'),
       updatedAt: new Date('2023-12-01')
     },
@@ -425,6 +429,8 @@ The future of education is here, and we are proud to be at the forefront of this
       category: 'Tips',
       tags: ['Technology', 'Innovation', 'Teaching Methods', 'Digital Learning'],
       published: true,
+      readTime: 6,
+      views: 1450,
       createdAt: new Date('2023-11-20'),
       updatedAt: new Date('2023-11-20')
     }

@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { 
   Calendar, 
   User, 
@@ -16,10 +16,10 @@ import {
   BookOpen,
   TrendingUp,
   MessageCircle
-} from 'lucide-react';
-import { collection, getDocs, query, orderBy, where } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { Blog } from '@/types';
+} from "lucide-react";
+import { collection, getDocs, query, orderBy, where } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Blog } from "@/types";
 
 const BlogsPage: React.FC = () => {
   const [blogs, setBlogs] = useState<Blog[]>([]);
@@ -36,12 +36,14 @@ const BlogsPage: React.FC = () => {
       title: 'Celebrating Academic Excellence: Our Students Shine in SEBA Board Exams 2023',
     slug: 'celebrating-academic-excellence-seba-board-exams-2023',
     content: 'We are proud to announce that our students have achieved outstanding results in the 2023 SEBA board examinations. With a pass percentage of 98.5%, our school continues to maintain its reputation for academic excellence. This remarkable achievement is a testament to the hard work of our students, the dedication of our teachers, and the unwavering support of parents.',
-    excerpt: 'Our students achieved an outstanding 98.5% pass rate in the 2023 SEBA board examinations, showcasing the school\'s commitment to academic excellence.',
+    excerpt: 'Our students achieved an outstanding 98.5% pass rate in the 2023 SEBA board examinations, showcasing the school&apos;s commitment to academic excellence.',
       featuredImage: '/blogs/board-exams-2023.jpg',
       author: 'Dr. Priya Sharma',
       category: 'Academics',
       tags: ['SEBA Board Exams', 'Results', 'Academic Excellence', 'Students'],
       published: true,
+      readTime: 5,
+      views: 1250,
       createdAt: new Date('2023-12-15'),
       updatedAt: new Date('2023-12-15')
     },
@@ -56,6 +58,8 @@ const BlogsPage: React.FC = () => {
       category: 'Events',
       tags: ['Sports Day', 'Athletics', 'Team Spirit', 'Physical Education'],
       published: true,
+      readTime: 4,
+      views: 890,
       createdAt: new Date('2023-12-01'),
       updatedAt: new Date('2023-12-01')
     },
@@ -70,6 +74,8 @@ const BlogsPage: React.FC = () => {
       category: 'Tips',
       tags: ['Technology', 'Innovation', 'Teaching Methods', 'Digital Learning'],
       published: true,
+      readTime: 6,
+      views: 1450,
       createdAt: new Date('2023-11-20'),
       updatedAt: new Date('2023-11-20')
     },
@@ -84,6 +90,8 @@ const BlogsPage: React.FC = () => {
       category: 'Announcements',
       tags: ['Parent-Teacher Conference', 'Collaboration', 'Student Development', 'Communication'],
       published: true,
+      readTime: 3,
+      views: 720,
       createdAt: new Date('2023-11-10'),
       updatedAt: new Date('2023-11-10')
     },
@@ -98,6 +106,8 @@ const BlogsPage: React.FC = () => {
       category: 'Events',
       tags: ['Science Exhibition', 'Innovation', 'STEM', 'Student Projects'],
       published: true,
+      readTime: 4,
+      views: 980,
       createdAt: new Date('2023-10-25'),
       updatedAt: new Date('2023-10-25')
     },
@@ -112,6 +122,8 @@ const BlogsPage: React.FC = () => {
       category: 'Tips',
       tags: ['Study Tips', 'Academic Success', 'Time Management', 'Learning Strategies'],
       published: true,
+      readTime: 7,
+      views: 1680,
       createdAt: new Date('2023-10-15'),
       updatedAt: new Date('2023-10-15')
     }

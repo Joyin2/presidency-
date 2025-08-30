@@ -3,15 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Search, 
-  Filter, 
-  Plus, 
-  Edit, 
-  Trash2, 
-  Eye, 
-  Download, 
-  Calendar,
+  Plus,
+  Edit,
+  Trash2,
+  Eye,
+  Download,
   User,
-  Tag,
   ChevronDown,
   X,
   FileText,
@@ -27,22 +24,22 @@ import {
   addDoc,
   query, 
   orderBy, 
-  where,
+
   Timestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Blog } from '@/types';
 import Link from 'next/link';
+import Image from 'next/image';
 
 interface BlogFormData {
   title: string;
   content: string;
   excerpt: string;
-  category: string;
+  category: 'Events' | 'Announcements' | 'Tips' | 'Academics';
   tags: string[];
   featuredImage: string;
-  isPublished: boolean;
-  isFeatured: boolean;
+  published: boolean;
 }
 
 const AdminBlogs: React.FC = () => {
@@ -59,11 +56,10 @@ const AdminBlogs: React.FC = () => {
     title: '',
     content: '',
     excerpt: '',
-    category: '',
+    category: 'Events',
     tags: [],
     featuredImage: '',
-    isPublished: true,
-    isFeatured: false
+    published: true
   });
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [tagInput, setTagInput] = useState('');
@@ -80,6 +76,8 @@ const AdminBlogs: React.FC = () => {
     'Admissions',
     'Technology'
   ];
+
+
 
   useEffect(() => {
     fetchBlogs();
@@ -136,11 +134,9 @@ const AdminBlogs: React.FC = () => {
     // Status filter
     if (statusFilter !== 'all') {
       if (statusFilter === 'published') {
-        filtered = filtered.filter(blog => blog.isPublished);
+        filtered = filtered.filter(blog => blog.published);
       } else if (statusFilter === 'draft') {
-        filtered = filtered.filter(blog => !blog.isPublished);
-      } else if (statusFilter === 'featured') {
-        filtered = filtered.filter(blog => blog.isFeatured);
+        filtered = filtered.filter(blog => !blog.published);
       }
     }
 
@@ -158,8 +154,7 @@ const AdminBlogs: React.FC = () => {
         category: blog.category,
         tags: blog.tags || [],
         featuredImage: blog.featuredImage,
-        isPublished: blog.isPublished,
-        isFeatured: blog.isFeatured || false
+        published: blog.published
       });
     } else {
       setSelectedBlog(null);
@@ -167,11 +162,10 @@ const AdminBlogs: React.FC = () => {
         title: '',
         content: '',
         excerpt: '',
-        category: '',
+        category: 'Events',
         tags: [],
         featuredImage: '',
-        isPublished: true,
-        isFeatured: false
+        published: true
       });
     }
     setShowModal(true);
@@ -272,14 +266,14 @@ const AdminBlogs: React.FC = () => {
     try {
       setActionLoading(id);
       await updateDoc(doc(db, 'blogs', id), {
-        isPublished: !currentStatus,
+        published: !currentStatus,
         updatedAt: Timestamp.now()
       });
       
       setBlogs(prev => 
         prev.map(blog => 
           blog.id === id 
-            ? { ...blog, isPublished: !currentStatus, updatedAt: new Date() }
+            ? { ...blog, published: !currentStatus, updatedAt: new Date() }
             : blog
         )
       );
@@ -290,27 +284,7 @@ const AdminBlogs: React.FC = () => {
     }
   };
 
-  const toggleFeaturedStatus = async (id: string, currentStatus: boolean) => {
-    try {
-      setActionLoading(id);
-      await updateDoc(doc(db, 'blogs', id), {
-        isFeatured: !currentStatus,
-        updatedAt: Timestamp.now()
-      });
-      
-      setBlogs(prev => 
-        prev.map(blog => 
-          blog.id === id 
-            ? { ...blog, isFeatured: !currentStatus, updatedAt: new Date() }
-            : blog
-        )
-      );
-    } catch (error) {
-      console.error('Error updating featured status:', error);
-    } finally {
-      setActionLoading(null);
-    }
-  };
+
 
   const addTag = () => {
     if (tagInput.trim() && !formData.tags.includes(tagInput.trim())) {
@@ -336,8 +310,7 @@ const AdminBlogs: React.FC = () => {
         `"${blog.title}"`,
         blog.author,
         blog.category,
-        blog.isPublished ? 'Published' : 'Draft',
-        blog.isFeatured ? 'Yes' : 'No',
+        blog.published ? 'Published' : 'Draft',
         blog.views || 0,
         blog.createdAt.toLocaleDateString(),
         `"${(blog.tags || []).join(', ')}"`
@@ -353,9 +326,7 @@ const AdminBlogs: React.FC = () => {
     window.URL.revokeObjectURL(url);
   };
 
-  const publishedBlogs = blogs.filter(blog => blog.isPublished).length;
-  const draftBlogs = blogs.filter(blog => !blog.isPublished).length;
-  const featuredBlogs = blogs.filter(blog => blog.isFeatured).length;
+  const publishedBlogs = blogs.filter(blog => blog.published).length;
   const totalViews = blogs.reduce((sum, blog) => sum + (blog.views || 0), 0);
 
   if (loading) {
@@ -414,15 +385,7 @@ const AdminBlogs: React.FC = () => {
             </div>
           </div>
         </div>
-        <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
-          <div className="flex items-center">
-            <TrendingUp className="h-8 w-8 text-purple-500" />
-            <div className="ml-3">
-              <p className="text-sm font-medium text-gray-600">Featured</p>
-              <p className="text-2xl font-bold text-gray-900">{featuredBlogs}</p>
-            </div>
-          </div>
-        </div>
+
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
           <div className="flex items-center">
             <TrendingUp className="h-8 w-8 text-orange-500" />
@@ -521,9 +484,11 @@ const AdminBlogs: React.FC = () => {
                     <td className="px-6 py-4">
                       <div className="flex items-start space-x-3">
                         {blog.featuredImage && (
-                          <img
+                          <Image
                             src={blog.featuredImage}
                             alt={blog.title}
+                            width={64}
+                            height={48}
                             className="w-16 h-12 object-cover rounded-lg"
                           />
                         )}
@@ -532,11 +497,7 @@ const AdminBlogs: React.FC = () => {
                             <h3 className="text-sm font-medium text-gray-900 line-clamp-1">
                               {blog.title}
                             </h3>
-                            {blog.isFeatured && (
-                              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                Featured
-                              </span>
-                            )}
+
                           </div>
                           <p className="text-sm text-gray-500 line-clamp-2 mt-1">
                             {blog.excerpt}
@@ -561,15 +522,15 @@ const AdminBlogs: React.FC = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <button
-                        onClick={() => togglePublishStatus(blog.id!, blog.isPublished)}
+                        onClick={() => togglePublishStatus(blog.id!, blog.published)}
                         disabled={actionLoading === blog.id}
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium transition-colors disabled:opacity-50 ${
-                          blog.isPublished
+                          blog.published
                             ? 'bg-green-100 text-green-800 hover:bg-green-200'
                             : 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
                         }`}
                       >
-                        {blog.isPublished ? 'Published' : 'Draft'}
+                        {blog.published ? 'Published' : 'Draft'}
                       </button>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -593,18 +554,7 @@ const AdminBlogs: React.FC = () => {
                         >
                           <Eye className="h-4 w-4" />
                         </Link>
-                        <button
-                          onClick={() => toggleFeaturedStatus(blog.id!, blog.isFeatured || false)}
-                          disabled={actionLoading === blog.id}
-                          className={`p-1 rounded transition-colors disabled:opacity-50 ${
-                            blog.isFeatured
-                              ? 'text-yellow-600 hover:text-yellow-900'
-                              : 'text-gray-400 hover:text-yellow-600'
-                          }`}
-                          title={blog.isFeatured ? 'Remove from featured' : 'Add to featured'}
-                        >
-                          <TrendingUp className="h-4 w-4" />
-                        </button>
+
                         <button
                           onClick={() => openModal('edit', blog)}
                           className="text-indigo-600 hover:text-indigo-900 p-1 rounded transition-colors"
@@ -710,7 +660,7 @@ const AdminBlogs: React.FC = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
                         <select
                           value={formData.category}
-                          onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                          onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value as 'Events' | 'Announcements' | 'Tips' | 'Academics' }))}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#221179] focus:border-transparent"
                           required
                           disabled={modalMode === 'view'}
@@ -784,24 +734,15 @@ const AdminBlogs: React.FC = () => {
                       <label className="flex items-center">
                         <input
                           type="checkbox"
-                          checked={formData.isPublished}
-                          onChange={(e) => setFormData(prev => ({ ...prev, isPublished: e.target.checked }))}
+                          checked={formData.published}
+                          onChange={(e) => setFormData(prev => ({ ...prev, published: e.target.checked }))}
                           className="rounded border-gray-300 text-[#221179] focus:ring-[#221179]"
                           disabled={modalMode === 'view'}
                         />
                         <span className="ml-2 text-sm text-gray-700">Published</span>
                       </label>
                       
-                      <label className="flex items-center">
-                        <input
-                          type="checkbox"
-                          checked={formData.isFeatured}
-                          onChange={(e) => setFormData(prev => ({ ...prev, isFeatured: e.target.checked }))}
-                          className="rounded border-gray-300 text-[#221179] focus:ring-[#221179]"
-                          disabled={modalMode === 'view'}
-                        />
-                        <span className="ml-2 text-sm text-gray-700">Featured</span>
-                      </label>
+
                     </div>
                   </div>
                 </div>

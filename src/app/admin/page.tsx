@@ -6,18 +6,12 @@ import {
   GraduationCap, 
   FileText, 
   MessageSquare, 
-  TrendingUp, 
   Calendar, 
   Bell, 
   Plus,
-  Eye,
-  Edit,
-  Trash2,
-  Download,
-  Filter,
-  Search
+  Download
 } from 'lucide-react';
-import { collection, getDocs, query, orderBy, limit, where } from 'firebase/firestore';
+import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import Link from 'next/link';
 

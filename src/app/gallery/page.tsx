@@ -1,7 +1,6 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
-import Image from 'next/image';
+import React, { useState, useEffect } from "react";
 import { 
   Camera, 
   Filter, 
@@ -16,10 +15,8 @@ import {
   BookOpen,
   Palette,
   Dumbbell
-} from 'lucide-react';
-import { collection, getDocs } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
-import { GalleryItem } from '@/types';
+} from "lucide-react";
+import { GalleryItem } from "@/types";
 
 const GalleryPage: React.FC = () => {
   const [galleryItems, setGalleryItems] = useState<GalleryItem[]>([]);

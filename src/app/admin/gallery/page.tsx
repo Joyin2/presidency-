@@ -1,19 +1,17 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { 
   Search, 
-  Filter, 
   Plus, 
   Edit, 
   Trash2, 
   Eye, 
-  Download, 
-  Upload,
+  Download,
   Image as ImageIcon,
   Calendar,
   MapPin,
-  User,
   Tag,
   ChevronDown,
   X,
@@ -27,8 +25,7 @@ import {
   deleteDoc, 
   addDoc,
   query, 
-  orderBy, 
-  where,
+  orderBy,
   Timestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -38,8 +35,8 @@ interface GalleryFormData {
   title: string;
   description: string;
   imageUrl: string;
-  category: string;
-  date: Date;
+  category: 'Academic' | 'Sports' | 'Cultural' | 'Events';
+  date: string;
   location: string;
   photographer: string;
   tags: string[];
@@ -60,8 +57,8 @@ const AdminGallery: React.FC = () => {
     title: '',
     description: '',
     imageUrl: '',
-    category: '',
-    date: new Date(),
+    category: 'Events',
+    date: '',
     location: '',
     photographer: '',
     tags: [],
@@ -162,7 +159,7 @@ const AdminGallery: React.FC = () => {
         location: item.location,
         photographer: item.photographer,
         tags: item.tags || [],
-        isPublished: item.isPublished
+        isPublished: item.isPublished ?? true
       });
     } else {
       setSelectedItem(null);
@@ -170,8 +167,8 @@ const AdminGallery: React.FC = () => {
         title: '',
         description: '',
         imageUrl: '',
-        category: '',
-        date: new Date(),
+        category: 'Events',
+        date: '',
         location: '',
         photographer: '',
         tags: [],
@@ -195,7 +192,7 @@ const AdminGallery: React.FC = () => {
       
       const galleryData = {
         ...formData,
-        date: Timestamp.fromDate(formData.date),
+        date: Timestamp.fromDate(new Date(formData.date)),
         updatedAt: Timestamp.now()
       };
 
@@ -298,10 +295,10 @@ const AdminGallery: React.FC = () => {
         item.category,
         `"${item.location}"`,
         `"${item.photographer}"`,
-        item.date.toLocaleDateString(),
+        item.date,
         `"${(item.tags || []).join(', ')}"`,
         item.isPublished ? 'Published' : 'Draft',
-        item.uploadedAt.toLocaleDateString()
+        item.uploadedAt?.toLocaleDateString() || 'N/A'
       ].join(','))
     ].join('\n');
 
@@ -458,9 +455,11 @@ const AdminGallery: React.FC = () => {
             {filteredGallery.map((item) => (
               <div key={item.id} className="group relative bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow">
                 <div className="aspect-w-16 aspect-h-12 relative">
-                  <img
+                  <Image
                     src={item.imageUrl}
                     alt={item.title}
+                    width={400}
+                    height={192}
                     className="w-full h-48 object-cover cursor-pointer"
                     onClick={() => openImageModal(item.imageUrl)}
                   />
@@ -494,7 +493,7 @@ const AdminGallery: React.FC = () => {
                   {/* Status Badge */}
                   <div className="absolute top-2 right-2">
                     <button
-                      onClick={() => togglePublishStatus(item.id!, item.isPublished)}
+                      onClick={() => togglePublishStatus(item.id!, item.isPublished ?? true)}
                       disabled={actionLoading === item.id}
                       className={`px-2 py-1 rounded-full text-xs font-medium transition-colors disabled:opacity-50 ${
                         item.isPublished
@@ -518,7 +517,7 @@ const AdminGallery: React.FC = () => {
                     </div>
                     <div className="flex items-center">
                       <Calendar className="h-3 w-3 mr-1" />
-                      <span>{item.date.toLocaleDateString()}</span>
+                      <span>{item.date}</span>
                     </div>
                     {item.location && (
                       <div className="flex items-center">
@@ -606,9 +605,11 @@ const AdminGallery: React.FC = () => {
                       />
                       {formData.imageUrl && (
                         <div className="mt-2">
-                          <img
+                          <Image
                             src={formData.imageUrl}
                             alt="Preview"
+                            width={400}
+                            height={128}
                             className="w-full h-32 object-cover rounded-lg"
                             onError={(e) => {
                               e.currentTarget.style.display = 'none';
@@ -649,7 +650,7 @@ const AdminGallery: React.FC = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-1">Category *</label>
                         <select
                           value={formData.category}
-                          onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value }))}
+                          onChange={(e) => setFormData(prev => ({ ...prev, category: e.target.value as 'Academic' | 'Sports' | 'Cultural' | 'Events' }))}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#221179] focus:border-transparent"
                           required
                           disabled={modalMode === 'view'}
@@ -666,8 +667,8 @@ const AdminGallery: React.FC = () => {
                         <label className="block text-sm font-medium text-gray-700 mb-1">Date *</label>
                         <input
                           type="date"
-                          value={formData.date.toISOString().split('T')[0]}
-                          onChange={(e) => setFormData(prev => ({ ...prev, date: new Date(e.target.value) }))}
+                          value={formData.date}
+                          onChange={(e) => setFormData(prev => ({ ...prev, date: e.target.value }))}
                           className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#221179] focus:border-transparent"
                           required
                           disabled={modalMode === 'view'}
@@ -821,9 +822,11 @@ const AdminGallery: React.FC = () => {
                   </button>
                 </div>
                 <div className="p-4">
-                  <img
+                  <Image
                     src={selectedImage}
                     alt="Preview"
+                    width={800}
+                    height={600}
                     className="w-full h-auto max-h-96 object-contain mx-auto"
                   />
                 </div>

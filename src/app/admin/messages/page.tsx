@@ -3,9 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Search, 
-  Filter, 
   Download, 
-  Eye, 
   Trash2, 
   Mail, 
   MailOpen,
@@ -14,7 +12,6 @@ import {
   Phone,
   MessageSquare,
   Reply,
-  Archive,
   Star,
   ChevronDown
 } from 'lucide-react';
@@ -25,8 +22,7 @@ import {
   updateDoc, 
   deleteDoc, 
   query, 
-  orderBy, 
-  where,
+  orderBy,
   Timestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -53,17 +49,23 @@ const AdminMessages: React.FC = () => {
   const fetchMessages = async () => {
     try {
       setLoading(true);
-      const q = query(collection(db, 'contacts'), orderBy('createdAt', 'desc'));
+      const q = query(collection(db, 'contacts'), orderBy('submittedAt', 'desc'));
       const querySnapshot = await getDocs(q);
       
       const msgs: ContactMessage[] = [];
       querySnapshot.forEach((doc) => {
         const data = doc.data();
-        msgs.push({
-          id: doc.id,
-          ...data,
-          createdAt: data.createdAt?.toDate() || new Date()
-        } as ContactMessage);
+        const messageData = {
+           id: doc.id,
+           name: data.name || '',
+           email: data.email || '',
+           phone: data.phone || '',
+           subject: data.subject || '',
+           message: data.message || '',
+           status: data.status || 'Unread',
+           submittedAt: data.submittedAt?.toDate() || data.createdAt?.toDate() || new Date()
+         } as ContactMessage;
+        msgs.push(messageData);
       });
       
       setMessages(msgs);
@@ -90,11 +92,11 @@ const AdminMessages: React.FC = () => {
     // Status filter
     if (statusFilter !== 'all') {
       if (statusFilter === 'read') {
-        filtered = filtered.filter(msg => msg.read);
+        filtered = filtered.filter(msg => msg.status === 'Read');
       } else if (statusFilter === 'unread') {
-        filtered = filtered.filter(msg => !msg.read);
+        filtered = filtered.filter(msg => msg.status === 'Unread');
       } else if (statusFilter === 'starred') {
-        filtered = filtered.filter(msg => msg.starred);
+        filtered = filtered.filter(msg => msg.status === 'Replied');
       }
     }
 
@@ -105,13 +107,12 @@ const AdminMessages: React.FC = () => {
     try {
       setActionLoading(id);
       await updateDoc(doc(db, 'contacts', id), {
-        read: true,
-        readAt: Timestamp.now()
+        status: 'Read'
       });
       
       setMessages(prev => 
         prev.map(msg => 
-          msg.id === id ? { ...msg, read: true } : msg
+          msg.id === id ? { ...msg, status: 'Read' } : msg
         )
       );
     } catch (error) {
@@ -121,24 +122,7 @@ const AdminMessages: React.FC = () => {
     }
   };
 
-  const toggleStar = async (id: string, starred: boolean) => {
-    try {
-      setActionLoading(id);
-      await updateDoc(doc(db, 'contacts', id), {
-        starred: !starred
-      });
-      
-      setMessages(prev => 
-        prev.map(msg => 
-          msg.id === id ? { ...msg, starred: !starred } : msg
-        )
-      );
-    } catch (error) {
-      console.error('Error toggling star:', error);
-    } finally {
-      setActionLoading(null);
-    }
-  };
+  // toggleStar function removed - starred functionality not implemented
 
   const deleteMessage = async (id: string) => {
     if (!confirm('Are you sure you want to delete this message? This action cannot be undone.')) {
@@ -165,8 +149,8 @@ const AdminMessages: React.FC = () => {
         msg.phone || '',
         `"${msg.subject}"`,
         `"${msg.message.replace(/"/g, '""')}"`,
-        msg.createdAt.toLocaleDateString(),
-        msg.read ? 'Read' : 'Unread'
+        new Date(msg.submittedAt).toLocaleDateString(),
+        msg.status === 'Read' ? 'Read' : 'Unread'
       ].join(','))
     ].join('\n');
 
@@ -182,13 +166,13 @@ const AdminMessages: React.FC = () => {
   const openMessage = (message: ContactMessage) => {
     setSelectedMessage(message);
     setShowModal(true);
-    if (!message.read) {
+    if (message.status === 'Unread') {
       markAsRead(message.id!);
     }
   };
 
-  const unreadCount = messages.filter(msg => !msg.read).length;
-  const starredCount = messages.filter(msg => msg.starred).length;
+  const unreadCount = messages.filter(msg => msg.status === 'Unread').length;
+  const starredCount = 0; // Starred functionality not implemented
 
   if (loading) {
     return (
@@ -306,7 +290,7 @@ const AdminMessages: React.FC = () => {
               <div
                 key={message.id}
                 className={`p-6 hover:bg-gray-50 cursor-pointer transition-colors ${
-                  !message.read ? 'bg-blue-50 border-l-4 border-l-blue-500' : ''
+                  message.status === 'Unread' ? 'bg-blue-50 border-l-4 border-l-blue-500' : ''
                 }`}
                 onClick={() => openMessage(message)}
               >
@@ -321,22 +305,20 @@ const AdminMessages: React.FC = () => {
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
                           <h3 className={`text-sm font-medium ${
-                            !message.read ? 'text-gray-900 font-semibold' : 'text-gray-700'
+                            message.status === 'Unread' ? 'text-gray-900 font-semibold' : 'text-gray-700'
                           }`}>
                             {message.name}
                           </h3>
-                          {!message.read && (
+                          {message.status === 'Unread' && (
                             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                               New
                             </span>
                           )}
-                          {message.starred && (
-                            <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                          )}
+                          {/* Starred functionality not implemented */}
                         </div>
                         <div className="flex items-center space-x-2 text-sm text-gray-500">
                           <Calendar className="h-4 w-4" />
-                          <span>{message.createdAt.toLocaleDateString()}</span>
+                          <span>{new Date(message.submittedAt).toLocaleDateString()}</span>
                         </div>
                       </div>
                       <div className="mt-1">
@@ -350,7 +332,7 @@ const AdminMessages: React.FC = () => {
                       </div>
                       <div className="mt-2">
                         <p className={`text-sm font-medium ${
-                          !message.read ? 'text-gray-900' : 'text-gray-700'
+                          message.status === 'Unread' ? 'text-gray-900' : 'text-gray-700'
                         }`}>
                           {message.subject}
                         </p>
@@ -361,17 +343,7 @@ const AdminMessages: React.FC = () => {
                     </div>
                   </div>
                   <div className="flex items-center space-x-2 ml-4">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleStar(message.id!, message.starred || false);
-                      }}
-                      disabled={actionLoading === message.id}
-                      className="text-gray-400 hover:text-yellow-500 p-1 rounded disabled:opacity-50"
-                      title={message.starred ? 'Remove star' : 'Add star'}
-                    >
-                      <Star className={`h-4 w-4 ${message.starred ? 'text-yellow-500 fill-current' : ''}`} />
-                    </button>
+                    {/* Star button removed - not implemented */}
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
@@ -412,10 +384,8 @@ const AdminMessages: React.FC = () => {
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center space-x-3">
                     <h3 className="text-lg font-medium text-gray-900">Message Details</h3>
-                    {selectedMessage.starred && (
-                      <Star className="h-5 w-5 text-yellow-500 fill-current" />
-                    )}
-                    {!selectedMessage.read && (
+                    {/* Starred icon removed - not implemented */}
+                    {selectedMessage.status === 'Unread' && (
                       <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
                         New
                       </span>
@@ -452,7 +422,7 @@ const AdminMessages: React.FC = () => {
                         </div>
                         <div className="flex items-center mt-1 text-sm text-gray-500">
                           <Calendar className="h-4 w-4 mr-1" />
-                          {selectedMessage.createdAt.toLocaleDateString()} at {selectedMessage.createdAt.toLocaleTimeString()}
+                          {new Date(selectedMessage.submittedAt).toLocaleDateString()} at {new Date(selectedMessage.submittedAt).toLocaleTimeString()}
                         </div>
                       </div>
                     </div>
@@ -484,16 +454,7 @@ const AdminMessages: React.FC = () => {
                   <Reply className="h-4 w-4 mr-2" />
                   Reply
                 </button>
-                <button
-                  onClick={() => {
-                    toggleStar(selectedMessage.id!, selectedMessage.starred || false);
-                    setSelectedMessage(prev => prev ? { ...prev, starred: !prev.starred } : null);
-                  }}
-                  className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm"
-                >
-                  <Star className={`h-4 w-4 mr-2 ${selectedMessage.starred ? 'text-yellow-500 fill-current' : ''}`} />
-                  {selectedMessage.starred ? 'Unstar' : 'Star'}
-                </button>
+                {/* Star button removed - not implemented */}
                 <button
                   onClick={() => setShowModal(false)}
                   className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"

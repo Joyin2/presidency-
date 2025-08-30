@@ -1,15 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Search, 
-  Filter, 
   Plus, 
   Edit, 
   Trash2, 
   Eye, 
   Download, 
-  Calendar,
   MapPin,
   Clock,
   Users,
@@ -27,11 +25,11 @@ import {
   addDoc,
   query, 
   orderBy, 
-  where,
   Timestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Event } from '@/types';
+import Image from 'next/image';
 
 interface EventFormData {
   title: string;
@@ -94,41 +92,7 @@ const AdminEvents: React.FC = () => {
     'Fundraising'
   ];
 
-  useEffect(() => {
-    fetchEvents();
-  }, []);
-
-  useEffect(() => {
-    filterEvents();
-  }, [events, searchTerm, categoryFilter, statusFilter, dateFilter]);
-
-  const fetchEvents = async () => {
-    try {
-      setLoading(true);
-      const q = query(collection(db, 'events'), orderBy('date', 'asc'));
-      const querySnapshot = await getDocs(q);
-      
-      const eventsData: Event[] = [];
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        eventsData.push({
-          id: doc.id,
-          ...data,
-          date: data.date?.toDate() || new Date(),
-          createdAt: data.createdAt?.toDate() || new Date(),
-          updatedAt: data.updatedAt?.toDate() || new Date()
-        } as Event);
-      });
-      
-      setEvents(eventsData);
-    } catch (error) {
-      console.error('Error fetching events:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const filterEvents = () => {
+  const filterEvents = useCallback(() => {
     let filtered = events;
 
     // Search filter
@@ -185,7 +149,43 @@ const AdminEvents: React.FC = () => {
     }
 
     setFilteredEvents(filtered);
+  }, [events, searchTerm, categoryFilter, statusFilter, dateFilter]);
+
+  useEffect(() => {
+    fetchEvents();
+  }, []);
+
+  useEffect(() => {
+    filterEvents();
+  }, [filterEvents]);
+
+  const fetchEvents = async () => {
+    try {
+      setLoading(true);
+      const q = query(collection(db, 'events'), orderBy('date', 'asc'));
+      const querySnapshot = await getDocs(q);
+      
+      const eventsData: Event[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        eventsData.push({
+          id: doc.id,
+          ...data,
+          date: data.date?.toDate() || new Date(),
+          createdAt: data.createdAt?.toDate() || new Date(),
+          updatedAt: data.updatedAt?.toDate() || new Date()
+        } as Event);
+      });
+      
+      setEvents(eventsData);
+    } catch (error) {
+      console.error('Error fetching events:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+
 
   const openModal = (mode: 'add' | 'edit' | 'view', event?: Event) => {
     setModalMode(mode);
@@ -380,7 +380,6 @@ const AdminEvents: React.FC = () => {
     }
   };
 
-  const publishedEvents = events.filter(event => event.isPublished).length;
   const upcomingEvents = events.filter(event => event.date >= new Date()).length;
   const featuredEvents = events.filter(event => event.isFeatured).length;
   const totalAttendees = events.reduce((sum, event) => sum + (event.attendees?.length || 0), 0);
@@ -567,9 +566,11 @@ const AdminEvents: React.FC = () => {
                       <td className="px-6 py-4">
                         <div className="flex items-start space-x-3">
                           {event.imageUrl && (
-                            <img
+                            <Image
                               src={event.imageUrl}
                               alt={event.title}
+                              width={64}
+                              height={48}
                               className="w-16 h-12 object-cover rounded-lg"
                             />
                           )}

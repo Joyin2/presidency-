@@ -27,7 +27,7 @@ const admissionSchema = z.object({
   studentName: z.string().min(2, 'Student name must be at least 2 characters'),
   dateOfBirth: z.string().min(1, 'Date of birth is required'),
   classApplying: z.string().min(1, 'Please select a class'),
-  gender: z.enum(['male', 'female', 'other'], { required_error: 'Please select gender' }),
+  gender: z.enum(['male', 'female', 'other'], { message: 'Please select gender' }),
   parentName: z.string().min(2, 'Parent/Guardian name must be at least 2 characters'),
   email: z.string().email('Please enter a valid email address'),
   phone: z.string().min(10, 'Phone number must be at least 10 digits'),

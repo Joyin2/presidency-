@@ -6,7 +6,7 @@ import { signInWithEmailAndPassword } from 'firebase/auth';
 import { useAuthState } from 'react-firebase-hooks/auth';
 import { auth } from '@/lib/firebase';
 import { Eye, EyeOff, Lock, Mail, AlertCircle } from 'lucide-react';
-import Image from 'next/image';
+import Link from 'next/link';
 
 const AdminLogin: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -31,9 +31,10 @@ const AdminLogin: React.FC = () => {
     try {
       await signInWithEmailAndPassword(auth, email, password);
       router.push('/admin');
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const firebaseError = error as { code?: string; message?: string };
       console.error('Login error:', error);
-      switch (error.code) {
+      switch (firebaseError.code) {
         case 'auth/user-not-found':
           setError('No account found with this email address.');
           break;
@@ -178,12 +179,12 @@ const AdminLogin: React.FC = () => {
 
         {/* Back to Website */}
         <div className="text-center">
-          <a
+          <Link
             href="/"
             className="text-blue-100 hover:text-white text-sm transition-colors"
           >
             ← Back to Website
-          </a>
+          </Link>
         </div>
       </div>
     </div>

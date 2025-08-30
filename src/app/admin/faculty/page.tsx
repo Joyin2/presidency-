@@ -1,18 +1,15 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { 
   Search, 
-  Filter, 
   Plus, 
   Edit, 
   Trash2, 
   Eye, 
-  Download, 
-  Upload,
+  Download,
   User,
   Mail,
-  Phone,
   GraduationCap,
   Building,
   Calendar,
@@ -27,24 +24,27 @@ import {
   deleteDoc, 
   addDoc,
   query, 
-  orderBy, 
-  where,
+  orderBy,
   Timestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { Faculty } from '@/types';
+import Image from 'next/image';
 
 interface FacultyFormData {
   name: string;
   email: string;
   phone: string;
   department: string;
+  designation: string;
   position: string;
+  subject: string;
   qualification: string;
   experience: number;
   subjects: string[];
   bio: string;
   image: string;
+  photo: string;
   joinDate: Date;
   isActive: boolean;
 }
@@ -64,12 +64,15 @@ const AdminFaculty: React.FC = () => {
     email: '',
     phone: '',
     department: '',
+    designation: '',
     position: '',
+    subject: '',
     qualification: '',
     experience: 0,
     subjects: [],
     bio: '',
     image: '',
+    photo: '',
     joinDate: new Date(),
     isActive: true
   });
@@ -98,39 +101,7 @@ const AdminFaculty: React.FC = () => {
     'Substitute Teacher'
   ];
 
-  useEffect(() => {
-    fetchFaculty();
-  }, []);
-
-  useEffect(() => {
-    filterFaculty();
-  }, [faculty, searchTerm, departmentFilter, statusFilter]);
-
-  const fetchFaculty = async () => {
-    try {
-      setLoading(true);
-      const q = query(collection(db, 'faculty'), orderBy('name'));
-      const querySnapshot = await getDocs(q);
-      
-      const facultyData: Faculty[] = [];
-      querySnapshot.forEach((doc) => {
-        const data = doc.data();
-        facultyData.push({
-          id: doc.id,
-          ...data,
-          joinDate: data.joinDate?.toDate() || new Date()
-        } as Faculty);
-      });
-      
-      setFaculty(facultyData);
-    } catch (error) {
-      console.error('Error fetching faculty:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const filterFaculty = () => {
+  const filterFaculty = useCallback(() => {
     let filtered = faculty;
 
     // Search filter
@@ -158,7 +129,41 @@ const AdminFaculty: React.FC = () => {
     }
 
     setFilteredFaculty(filtered);
+  }, [faculty, searchTerm, departmentFilter, statusFilter]);
+
+  useEffect(() => {
+    fetchFaculty();
+  }, []);
+
+  useEffect(() => {
+    filterFaculty();
+  }, [filterFaculty]);
+
+  const fetchFaculty = async () => {
+    try {
+      setLoading(true);
+      const q = query(collection(db, 'faculty'), orderBy('name'));
+      const querySnapshot = await getDocs(q);
+      
+      const facultyData: Faculty[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        facultyData.push({
+          id: doc.id,
+          ...data,
+          joinDate: data.joinDate?.toDate() || new Date()
+        } as Faculty);
+      });
+      
+      setFaculty(facultyData);
+    } catch (error) {
+      console.error('Error fetching faculty:', error);
+    } finally {
+      setLoading(false);
+    }
   };
+
+
 
   const openModal = (mode: 'add' | 'edit' | 'view', member?: Faculty) => {
     setModalMode(mode);
@@ -169,12 +174,15 @@ const AdminFaculty: React.FC = () => {
         email: member.email,
         phone: member.phone,
         department: member.department,
+        designation: member.designation,
         position: member.position,
+        subject: member.subject,
         qualification: member.qualification,
         experience: member.experience,
         subjects: member.subjects || [],
         bio: member.bio,
         image: member.image,
+        photo: member.photo,
         joinDate: member.joinDate,
         isActive: member.isActive
       });
@@ -185,12 +193,15 @@ const AdminFaculty: React.FC = () => {
         email: '',
         phone: '',
         department: '',
+        designation: '',
         position: '',
+        subject: '',
         qualification: '',
         experience: 0,
         subjects: [],
         bio: '',
         image: '',
+        photo: '',
         joinDate: new Date(),
         isActive: true
       });
@@ -497,7 +508,7 @@ const AdminFaculty: React.FC = () => {
                       <div className="flex items-center">
                         <div className="flex-shrink-0 h-10 w-10">
                           {member.image ? (
-                            <img className="h-10 w-10 rounded-full object-cover" src={member.image} alt={member.name} />
+                            <Image className="h-10 w-10 rounded-full object-cover" src={member.image} alt={member.name} width={40} height={40} />
                           ) : (
                             <div className="h-10 w-10 rounded-full bg-[#221179] flex items-center justify-center">
                               <User className="h-5 w-5 text-white" />

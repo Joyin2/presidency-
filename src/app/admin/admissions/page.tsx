@@ -3,12 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Search, 
-  Filter, 
   Download, 
   Eye, 
-  Edit, 
   Trash2, 
-  Plus,
   ChevronDown,
   Calendar,
   User,
@@ -27,7 +24,6 @@ import {
   deleteDoc, 
   query, 
   orderBy, 
-  where,
   Timestamp
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
@@ -66,7 +62,7 @@ const AdminAdmissions: React.FC = () => {
           ...data,
           createdAt: data.createdAt?.toDate() || new Date(),
           dateOfBirth: data.dateOfBirth?.toDate() || new Date()
-        } as AdmissionApplication);
+        } as unknown as AdmissionApplication);
       });
       
       setApplications(apps);
@@ -82,10 +78,9 @@ const AdminAdmissions: React.FC = () => {
 
     // Search filter
     if (searchTerm) {
-      filtered = filtered.filter(app => 
-        app.firstName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.lastName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        app.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      filtered = filtered.filter(app =>
+        app.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.parentEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
         app.parentName.toLowerCase().includes(searchTerm.toLowerCase())
       );
     }
@@ -97,13 +92,13 @@ const AdminAdmissions: React.FC = () => {
 
     // Grade filter
     if (gradeFilter !== 'all') {
-      filtered = filtered.filter(app => app.grade === gradeFilter);
+      filtered = filtered.filter(app => app.classApplyingFor === gradeFilter);
     }
 
     setFilteredApplications(filtered);
   };
 
-  const updateApplicationStatus = async (id: string, status: 'pending' | 'approved' | 'rejected') => {
+  const updateApplicationStatus = async (id: string, status: 'Pending' | 'Approved' | 'Rejected') => {
     try {
       setActionLoading(id);
       await updateDoc(doc(db, 'admissions', id), {
@@ -165,12 +160,12 @@ const AdminAdmissions: React.FC = () => {
     const csvContent = [
       ['Name', 'Email', 'Phone', 'Grade', 'Status', 'Applied Date'].join(','),
       ...filteredApplications.map(app => [
-        `"${app.firstName} ${app.lastName}"`,
-        app.email,
-        app.phone,
-        app.grade,
+        `"${app.studentName}"`,
+        app.parentEmail,
+        app.parentPhone,
+        app.classApplyingFor,
         app.status,
-        app.createdAt.toLocaleDateString()
+        app.submittedAt.toLocaleDateString()
       ].join(','))
     ].join('\n');
 
@@ -309,7 +304,7 @@ const AdminAdmissions: React.FC = () => {
                         </div>
                         <div className="ml-4">
                           <div className="text-sm font-medium text-gray-900">
-                            {application.firstName} {application.lastName}
+                            {application.studentName}
                           </div>
                           <div className="text-sm text-gray-500">
                             Parent: {application.parentName}
@@ -320,16 +315,16 @@ const AdminAdmissions: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900 flex items-center">
                         <Mail className="h-4 w-4 mr-2 text-gray-400" />
-                        {application.email}
+                        {application.parentEmail}
                       </div>
                       <div className="text-sm text-gray-500 flex items-center mt-1">
                         <Phone className="h-4 w-4 mr-2 text-gray-400" />
-                        {application.phone}
+                        {application.parentPhone}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                        {application.grade.toUpperCase()}
+                        {application.classApplyingFor.toUpperCase()}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -343,7 +338,7 @@ const AdminAdmissions: React.FC = () => {
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                       <div className="flex items-center">
                         <Calendar className="h-4 w-4 mr-2" />
-                        {application.createdAt.toLocaleDateString()}
+                        {application.submittedAt.toLocaleDateString()}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
@@ -359,10 +354,10 @@ const AdminAdmissions: React.FC = () => {
                           <Eye className="h-4 w-4" />
                         </button>
                         
-                        {application.status === 'pending' && (
+                        {application.status === 'Pending' && (
                           <>
                             <button
-                              onClick={() => updateApplicationStatus(application.id!, 'approved')}
+                              onClick={() => updateApplicationStatus(application.id!, 'Approved')}
                               disabled={actionLoading === application.id}
                               className="text-green-600 hover:text-green-900 p-1 rounded disabled:opacity-50"
                               title="Approve"
@@ -370,7 +365,7 @@ const AdminAdmissions: React.FC = () => {
                               <CheckCircle className="h-4 w-4" />
                             </button>
                             <button
-                              onClick={() => updateApplicationStatus(application.id!, 'rejected')}
+                              onClick={() => updateApplicationStatus(application.id!, 'Rejected')}
                               disabled={actionLoading === application.id}
                               className="text-red-600 hover:text-red-900 p-1 rounded disabled:opacity-50"
                               title="Reject"
@@ -433,11 +428,11 @@ const AdminAdmissions: React.FC = () => {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-gray-700">First Name</label>
-                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.firstName}</p>
+                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.studentName.split(' ')[0]}</p>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700">Last Name</label>
-                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.lastName}</p>
+                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.studentName.split(' ').slice(1).join(' ')}</p>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700">Date of Birth</label>
@@ -445,7 +440,7 @@ const AdminAdmissions: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700">Grade</label>
-                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.grade.toUpperCase()}</p>
+                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.classApplyingFor.toUpperCase()}</p>
                       </div>
                     </div>
                   </div>
@@ -460,11 +455,11 @@ const AdminAdmissions: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700">Email</label>
-                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.email}</p>
+                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.parentEmail}</p>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700">Phone</label>
-                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.phone}</p>
+                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.parentPhone}</p>
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700">Address</label>
@@ -481,19 +476,7 @@ const AdminAdmissions: React.FC = () => {
                     </div>
                   )}
 
-                  {selectedApplication.medicalConditions && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Medical Conditions</label>
-                      <p className="mt-1 text-sm text-gray-900">{selectedApplication.medicalConditions}</p>
-                    </div>
-                  )}
-
-                  {selectedApplication.additionalNotes && (
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700">Additional Notes</label>
-                      <p className="mt-1 text-sm text-gray-900">{selectedApplication.additionalNotes}</p>
-                    </div>
-                  )}
+                  {/* Additional fields can be added here when available in the interface */}
 
                   {/* Status and Dates */}
                   <div>
@@ -510,7 +493,7 @@ const AdminAdmissions: React.FC = () => {
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700">Applied Date</label>
-                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.createdAt.toLocaleDateString()}</p>
+                        <p className="mt-1 text-sm text-gray-900">{selectedApplication.submittedAt.toLocaleDateString()}</p>
                       </div>
                     </div>
                   </div>
@@ -518,11 +501,11 @@ const AdminAdmissions: React.FC = () => {
               </div>
               
               <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                {selectedApplication.status === 'pending' && (
+                {selectedApplication.status === 'Pending' && (
                   <>
                     <button
                       onClick={() => {
-                        updateApplicationStatus(selectedApplication.id!, 'approved');
+                        updateApplicationStatus(selectedApplication.id!, 'Approved');
                         setShowModal(false);
                       }}
                       className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-green-600 text-base font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 sm:ml-3 sm:w-auto sm:text-sm"
@@ -531,7 +514,7 @@ const AdminAdmissions: React.FC = () => {
                     </button>
                     <button
                       onClick={() => {
-                        updateApplicationStatus(selectedApplication.id!, 'rejected');
+                        updateApplicationStatus(selectedApplication.id!, 'Rejected');
                         setShowModal(false);
                       }}
                       className="mt-3 w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"

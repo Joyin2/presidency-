@@ -1,14 +1,21 @@
 export interface Faculty {
   id: string;
   name: string;
+  email: string;
+  phone: string;
   designation: string;
+  position: string;
   subject: string;
+  subjects: string[];
   department: string;
   qualification: string;
   bio: string;
   photo: string;
+  image: string;
   experience: number;
   achievements?: string[];
+  joinDate: Date;
+  isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -24,6 +31,8 @@ export interface Blog {
   category: 'Events' | 'Announcements' | 'Tips' | 'Academics';
   tags: string[];
   published: boolean;
+  readTime: number;
+  views: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,10 +58,20 @@ export interface Event {
   title: string;
   description: string;
   date: Date;
+  time: string;
   location: string;
   imageUrl?: string;
   category: string;
+  maxAttendees?: number;
+  registrationRequired: boolean;
+  isPublished: boolean;
+  isFeatured: boolean;
+  organizer: string;
+  contactEmail: string;
+  contactPhone: string;
+  attendees?: string[];
   createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface Testimonial {

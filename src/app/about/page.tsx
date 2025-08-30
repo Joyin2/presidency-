@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Image from 'next/image';
+
 import { 
   Target, 
   Eye, 
@@ -89,7 +89,7 @@ const AboutPage: React.FC = () => {
     {
       icon: Award,
       title: 'State Recognition',
-      description: 'Awarded "Best School in Assam" for academic excellence and innovation'
+      description: 'Awarded &ldquo;Best School in Assam&rdquo; for academic excellence and innovation'
     },
     {
       icon: Star,
@@ -227,7 +227,7 @@ const AboutPage: React.FC = () => {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold text-[#221179] mb-4">
-              Principal's Message
+              Principal&apos;s Message
             </h2>
           </div>
           
@@ -245,7 +245,7 @@ const AboutPage: React.FC = () => {
             </div>
             
             <div className="space-y-6">
-              <div className="text-6xl text-[#FEDE00]">"</div>
+              <div className="text-6xl text-[#FEDE00]">&ldquo;</div>
               <div className="space-y-4 text-gray-700 leading-relaxed">
                 <p>
                   Welcome to Presidency Senior Secondary School, where we believe that every child has the potential to achieve greatness. As the Principal of this esteemed institution, I am proud to lead a community dedicated to nurturing young minds and fostering a love for learning.
@@ -260,7 +260,7 @@ const AboutPage: React.FC = () => {
                   I invite you to join our school family and be part of our journey towards excellence. Together, we will shape the leaders of tomorrow.
                 </p>
               </div>
-              <div className="text-6xl text-[#FEDE00] text-right">"</div>
+              <div className="text-6xl text-[#FEDE00] text-right">&rdquo;</div>
             </div>
           </div>
         </div>

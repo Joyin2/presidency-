@@ -3,13 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Save, 
-  Upload, 
-  Eye, 
-  EyeOff, 
   School, 
   Mail, 
-  Phone, 
-  MapPin, 
   Globe, 
   Facebook, 
   Twitter, 
@@ -20,11 +15,8 @@ import {
   Shield,
   Database,
   Palette,
-  Settings as SettingsIcon,
   Users,
   Calendar,
-  FileText,
-  Image as ImageIcon,
   AlertCircle
 } from 'lucide-react';
 import { 
@@ -151,7 +143,6 @@ const AdminSettings: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState('general');
-  const [showPassword, setShowPassword] = useState(false);
   const [unsavedChanges, setUnsavedChanges] = useState(false);
 
   const tabs = [
@@ -192,16 +183,16 @@ const AdminSettings: React.FC = () => {
     }
   };
 
-  const handleInputChange = (field: string, value: any) => {
+  const handleInputChange = (field: string, value: string | number | boolean | Date) => {
     setSettings(prev => ({ ...prev, [field]: value }));
     setUnsavedChanges(true);
   };
 
-  const handleNestedInputChange = (parent: string, field: string, value: any) => {
+  const handleNestedInputChange = (parent: string, field: string, value: string | number | boolean) => {
     setSettings(prev => ({
       ...prev,
       [parent]: {
-        ...prev[parent as keyof SchoolSettings] as any,
+        ...prev[parent as keyof SchoolSettings] as Record<string, unknown>,
         [field]: value
       }
     }));
